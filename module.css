@@ -1,0 +1,352 @@
+/* Vanilla/blank: Magento_Paypal module CSS.
+   Classic PayPal (Express / Payflow) storefront bits: the PayPal shortcut
+   button placements (.paypal.before/.after labels, the acceptance mark, the
+   centred button image in box-tocart and the minicart), the Pay Later
+   message spacing, the billing-agreement form, and the PayPal Express
+   "Review Order" page (paypal/express/review).
+
+   Ported from blank's Magento_Paypal/web/css/source/_module.less (the
+   module/_billing, _paylater, _paypal-button, _review partials) against the
+   COMPILED pub/static/frontend/Magento/blank css (styles-m + styles-l).
+
+   What is CONSUMED, not re-implemented:
+   - .block-title chrome (15px margin, 18px/300 strong) on the review page is
+     the lib block component (blank .abs-account-blocks rides it); only the
+     box-title / action extras live here.
+   - The .paypal-button-widget button reads as a plain text link (blank
+     .abs-action-button-as-link); the markup carries no .action-as-link
+     class, so the lib's as-link skin is drawn here from its
+     --button-as-link-* component tokens, same as the Vault / Msrp / GiftMessage ports.
+   - The review block's primary action is the SECONDARY-grey button (blank
+     .abs-revert-secondary-color), expressed as lib button component tokens.
+   - The discount collapsible reuses the cart-summary discount-block pattern
+     (blank .abs-discount-block): masked --icon-down / --icon-up chevron,
+     same box as the Magento_Checkout port.
+
+   blank's clearfix extends (.abs-add-clearfix-desktop on the review
+   block-content) are float leftovers and are dropped; the three desktop
+   address/method columns are a flex row instead of floats. blank's desktop
+   .form-new-agreement .fieldset .legend { margin-left: 0 } revert is not
+   ported: the lib renders the legend as a plain unindented block (no 25.8%
+   form indent on legends), so there is nothing to revert. */
+@layer modules {
+
+  /* ===== billing-agreement form ========================================= */
+
+  /* blank .abs-reset-left-margin(+-desktop): the toolbar loses the 25.8%
+     form-column indent the lib applies on desktop (.column form
+     .actions-toolbar); modules-layer 0 wins at every width. */
+  .form-new-agreement .actions-toolbar {
+    margin-inline-start: 0;
+  }
+
+  /* ===== Pay Later message (payment method content) ===================== */
+
+  .payment-method-content .pay-later-message {
+    margin-block-start: var(--indent-s); /* 10px */
+    margin-block-end: var(--indent-s);
+  }
+
+  /* ===== PayPal shortcut button placements ============================== */
+
+  /* the "- or -" style separator label the shortcut renders from data-label */
+  .paypal.after::before {
+    content: '- ' attr(data-label) ' -';
+    display: block;
+    margin-block: var(--indent-xs) var(--indent-s); /* 5px 5px 10px */
+    margin-inline: var(--indent-xs);
+    text-transform: uppercase;
+  }
+
+  .paypal.before::before {
+    content: '- ' attr(data-label) ' -';
+    display: block;
+    margin: var(--indent-s) var(--indent-xs); /* 10px 5px */
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* the "What is PayPal?" acceptance mark */
+  .paypal.acceptance {
+    display: block;
+    margin-block: 0 var(--indent-base); /* 20px */
+    margin-inline: 0;
+
+    & img {
+      max-width: 100%;
+    }
+  }
+
+  /* the shortcut image centres in the PDP box-tocart and the minicart */
+  .box-tocart .paypal img,
+  .block-minicart .paypal img {
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* the billing-agreement widget button reads as a plain text link (blank
+     .abs-action-button-as-link), drawn from the lib as-link component tokens */
+  .paypal-button-widget .paypal-button {
+    display: inline;
+    width: auto;
+    margin: var(--button-as-link-margin);
+    padding: var(--button-as-link-padding);
+    line-height: var(--button-as-link-line-height);
+    font-size: inherit;
+    font-weight: var(--font-weight-regular);
+    color: var(--button-as-link-color);
+    text-decoration: var(--button-as-link-text-decoration);
+    background: none;
+    border: 0;
+    border-radius: 0;
+
+    &:hover {
+      color: var(--button-as-link-hover-color);
+      text-decoration: var(--button-as-link-hover-text-decoration);
+      background: none;
+      border: 0;
+    }
+
+    &:active,
+    &:focus {
+      background: none;
+      border: 0;
+    }
+
+    /* pressed link keeps the underline (blank's .lib-link underlines on
+       :hover AND :active) */
+    &:active {
+      text-decoration: var(--button-as-link-hover-text-decoration);
+    }
+
+    &:active,
+    &:not(:focus) {
+      box-shadow: none;
+    }
+
+    &.disabled,
+    &[disabled],
+    fieldset[disabled] & {
+      color: var(--button-as-link-color);
+      opacity: var(--button-as-link-disabled-opacity);
+      cursor: default;
+      pointer-events: none;
+      text-decoration: underline;
+    }
+  }
+
+  /* ===== PayPal Express Review Order page =============================== */
+
+  /* blank .abs-account-blocks: the block-title margin and its strong's
+     18px/300 skin come from the lib block component; only the extras here. */
+  .paypal-review .block {
+    & .block-title > .action {
+      margin-inline-start: 1.5rem; /* 15px */
+    }
+
+    & .box-title {
+      display: inline-block;
+      margin-block: 0 var(--indent-xs); /* 5px */
+      margin-inline: 0;
+
+      & > span {
+        /* .lib-heading(h4) */
+        font-size: var(--h4-font-size); /* 14px */
+        font-weight: var(--h4-font-weight); /* 700 */
+        line-height: var(--heading-line-height-base); /* 1.1 */
+      }
+
+      & > .action {
+        font-weight: var(--font-weight-regular); /* 400 */
+        margin-inline-start: var(--indent-s); /* 10px */
+      }
+    }
+
+    & .block-content {
+      & p:last-child {
+        margin-block-end: 0;
+      }
+
+      & .box {
+        margin-block-end: var(--indent-base); /* 20px */
+      }
+    }
+
+    /* the block's primary action is the SECONDARY-grey button (blank
+       .abs-revert-secondary-color), as lib button component tokens */
+    & .actions-toolbar .action.primary {
+      --button-primary-color: var(--color-primary); /* #333 */
+      --button-primary-background: var(--color-gray95); /* #f2f2f2 */
+      --button-primary-border-color: var(--color-gray-darken2); /* #cdcdcd */
+      --button-primary-hover-color: var(--color-gray-darken3); /* #555 */
+      --button-primary-hover-background: var(--color-gray-darken1); /* #e2e2e2 */
+      --button-primary-hover-border-color: var(--color-gray-darken2); /* #cdcdcd */
+      --button-primary-active-color: var(--color-primary); /* #333 */
+      --button-primary-active-background: var(--color-gray-darken1); /* #e2e2e2 */
+      --button-primary-active-border-color: var(--color-gray-darken2); /* #cdcdcd */
+    }
+  }
+
+  /* the page title strong: .lib-heading(h3) + inline-block (the heading
+     margins DO apply on the inline-block). blank ships the selector both
+     with the template's historical typo (.paypa-review-title) and fixed. */
+  .paypal-review .paypa-review-title > strong,
+  .paypal-review .paypal-review-title > strong {
+    display: inline-block;
+    font-size: var(--h3-font-size); /* 18px */
+    font-weight: var(--font-weight-light); /* 300 */
+    line-height: var(--heading-line-height-base); /* 1.1 */
+    margin-block-start: 1.5rem; /* @h3__margin-top */
+    margin-block-end: 1rem; /* @h3__margin-bottom */
+  }
+
+  /* the per-item "Qty: n" list (blank .abs-reset-list) */
+  .paypal-review .items-qty {
+    margin: 0;
+    padding: 0;
+    list-style: none none;
+
+    & > li {
+      margin: 0;
+    }
+
+    & .item {
+      white-space: nowrap;
+    }
+
+    & .title::after {
+      content: ': ';
+    }
+  }
+
+  .paypal-review .actions-toolbar {
+    margin-block-start: var(--indent-s); /* 10px */
+  }
+
+  /* item options render as an inline "label: value" pair list */
+  .paypal-review .item-options {
+    & dt {
+      display: inline-block;
+
+      &::after {
+        content: ': ';
+      }
+    }
+
+    & dd {
+      margin: 0;
+    }
+  }
+
+  /* ===== review page discount block ===================================== */
+
+  .paypal-review-discount {
+    border-block-end: var(--border-width-base) solid var(--color-gray82); /* 1px #d1d1d1 (blank theme @border-color__base) */
+    margin: var(--indent-base) 0; /* 20px 0 */
+
+    /* the coupon block is blank's collapsible discount-block: a clickable
+       title with a chevron, content hidden until .active (same pattern as
+       the cart-summary port in Magento_Checkout). */
+    & .block {
+      margin-block-end: 0;
+
+      & > .title {
+        position: relative;
+        display: block;
+        margin-block-end: 0;
+        padding-block: 7px;
+        padding-inline: var(--indent-xs) var(--indent-l); /* blank 7px 30px 7px 5px */
+        border-block-start: var(--border-width-base) solid var(--color-gray82); /* #d1d1d1 */
+        cursor: pointer;
+        font-weight: var(--font-weight-semibold); /* 600 */
+        text-decoration: none;
+        overflow: hidden;
+
+        /* the collapse chevron, pinned right; down when closed, up when
+           .active (blank icon-font @icon-down / @icon-up at 30px) */
+        &::after {
+          content: '';
+          position: absolute;
+          inset-block-start: 50%;
+          inset-inline-end: var(--indent-xs);
+          width: 1.4rem;
+          height: 0.8rem;
+          margin-block-start: -0.4rem;
+          background-color: currentColor;
+          -webkit-mask: var(--icon-down) center / contain no-repeat;
+                  mask: var(--icon-down) center / contain no-repeat;
+        }
+      }
+
+      & > .content {
+        display: none;
+      }
+
+      &.active > .title::after {
+        -webkit-mask-image: var(--icon-up);
+                mask-image: var(--icon-up);
+      }
+
+      &.active > .content {
+        display: block;
+      }
+
+      & .fieldset {
+        padding-block: var(--indent-s) var(--indent-base); /* 10px 0 20px */
+        padding-inline: 0;
+      }
+    }
+  }
+
+  /* blank scopes the title's 18px/400 strong to the main column */
+  .column.main .paypal-review-discount .block > .title strong {
+    font-size: 1.8rem;
+    font-weight: var(--font-weight-regular); /* 400 */
+  }
+
+  /* ===== desktop ======================================================== */
+
+  @media (--screen-m) {
+    .paypal-review {
+      & .paypal-review-title {
+        border-block-end: var(--border-width-base) solid var(--color-gray82); /* 1px #d1d1d1 */
+      }
+
+      /* shipping address / shipping method / billing address go 3-up
+         (blank floats 34% + 33% + 33%; flex row, widths preserved). Any
+         other box keeps the full row, like blank's unfloated boxes. */
+      & .block-content {
+        display: flex;
+        flex-wrap: wrap;
+
+        & .box {
+          width: 100%;
+        }
+
+        & .box-order-shipping-address,
+        & .box-order-shipping-method,
+        & .box-order-shipping-method + .box-order-billing-address {
+          box-sizing: border-box;
+          width: 33%;
+        }
+
+        & .box-order-shipping-address {
+          padding: 0 5%;
+          width: 34%;
+        }
+      }
+
+      & .col.subtotal,
+      & .mark,
+      & .amount {
+        text-align: end;
+      }
+    }
+
+    /* blank .abs-reset-left-margin-desktop: drop the lib's 25.8% form-column
+       toolbar indent on the review page */
+    .column.main .paypal-review .actions-toolbar {
+      margin-inline-start: 0;
+    }
+  }
+}
